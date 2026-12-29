@@ -1,4 +1,5 @@
-// app.js starts only the features that exist on the current HTML page.
+// app.js is the connection point between the HTML pages and the feature modules.
+// Each import below brings in a function or value that this file coordinates.
 import { loadData, saveData } from './storage.js';
 import { renderSubjects, SUBJECT_COLORS } from './subjects.js';
 import { renderHistory } from './history.js';
@@ -19,7 +20,8 @@ let selectedColor = SUBJECT_COLORS[0];
 let timer;
 
 function refreshPage() {
-  // Each module checks only the elements belonging to its own page.
+  // Data flows from here into the module for the current page.
+  // After rendering, saveData writes the same shared object back to localStorage.
   if (currentPage === 'subjects') {
     renderSubjects(data, openSubjectModal);
   }

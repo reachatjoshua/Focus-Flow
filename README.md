@@ -75,6 +75,70 @@ Then open `http://localhost:5500` in your browser. Stop the server with `Ctrl+C`
 
 Each HTML page has a `data-page` value on its `<body>`. `app.js` reads that value and starts only the matching page features. The sidebar is repeated across the HTML pages so each file can be opened directly and understood on its own.
 
+## How the JavaScript files connect
+
+If you are new to the project, read the files in this order:
+
+1. **`app.js`** — start here. It imports the other modules, loads the saved data, and decides which feature to show for the current HTML page.
+2. **`storage.js`** — see where the shared data comes from and how it is saved. The data object has two arrays: `subjects` and `sessions`.
+3. **`subjects.js`** — follow the subject list and its edit/delete buttons.
+4. **`timer.js`** — follow a session through idle → running → paused → completed.
+5. **`history.js`** — see how completed sessions are displayed.
+6. **`statistics.js`** — see how saved sessions become daily totals and progress bars.
+
+The main data flow looks like this:
+
+```text
+HTML page → app.js → storage.js loads data
+                    ↓
+         app.js calls the page's feature modules
+                    ↓
+     a change updates the shared data object
+                    ↓
+        storage.js saves it to localStorage
+```
+
+The import relationships between JavaScript files are:
+
+```text
+app.js ──→ storage.js
+   ├────→ subjects.js ──→ statistics.js
+   ├────→ history.js ───→ statistics.js
+   ├────→ statistics.js
+   └────→ timer.js ─────→ statistics.js
+```
+
+Arrows mean “imports and uses.” `app.js` is the only module that coordinates all page features. The feature modules import small shared helpers from `statistics.js`; `storage.js` stays independent.
+
+### Follow a real example
+
+When you complete a timer session, `timer.js` adds one session object to `data.sessions` and calls `refreshPage()` from `app.js`. `app.js` then asks `history.js` and `statistics.js` to redraw from that updated data, and asks `storage.js` to save it. The modules share the same `data` object; they do not each keep a separate copy.
+
+When you add a subject, the form in `subjects.html` is handled by `app.js`. It adds the new object to `data.subjects`, calls `refreshPage()`, and the same save-and-redraw path runs.
+
+### Search the JavaScript from the terminal
+
+Run these PowerShell commands from the project folder to find where pieces connect:
+
+```powershell
+# List the JavaScript files
+Get-ChildItem js
+
+# Find every import and export (how modules share functions)
+rg -n "import |export " js
+
+# Find the main refresh function and every place that calls it
+rg -n "refreshPage" js
+
+# Find where browser data is read and written
+rg -n "loadData|saveData|localStorage" js
+
+# Follow the timer callback back to the app
+rg -n "createTimer|onSessionSaved" js
+```
+
+In VS Code, press **Ctrl+Shift+F** and search for the same terms to find them without using the terminal. `import` means “use something another file exports”; `export` means “make this function or value available to another file.”
+
 ## A few useful commands
 
 These commands do not install anything; they use tools commonly available on a developer computer.

@@ -1,4 +1,5 @@
 // All browser persistence is kept here so other modules can stay focused.
+// The saved object always has two collections: subjects and sessions.
 const STORAGE_KEY = 'focusflow-data';
 
 export function loadData() {

@@ -300,12 +300,16 @@ h1 {
 }
 
 .button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   border: 0;
   border-radius: 9px;
   font-weight: 600;
   font-size: 12px;
   min-height: 39px;
   padding: 0 16px;
+  text-decoration: none;
   transition: transform .16s, background .16s, box-shadow .16s;
 }
 
