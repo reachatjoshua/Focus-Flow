@@ -5,6 +5,7 @@ import { renderSubjects, SUBJECT_COLORS } from './subjects.js';
 import { renderHistory } from './history.js';
 import { renderStatistics } from './statistics.js';
 import { createTimer } from './timer.js';
+import { setupProfileFeatures } from './profile.js';
 
 const data = loadData();
 const currentPage = document.body.dataset.page;
@@ -146,6 +147,7 @@ function setUpSharedPageElements() {
 
 setUpSharedPageElements();
 connectSubjectForm();
+setupProfileFeatures();
 
 // The timer page is the only page that needs a running timer object.
 if (currentPage === 'timer') {

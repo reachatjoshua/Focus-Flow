@@ -1,6 +1,11 @@
 // All browser persistence is kept here so other modules can stay focused.
 // The saved object always has two collections: subjects and sessions.
 const STORAGE_KEY = 'focusflow-data';
+const PROFILE_STORAGE_KEY = 'focusflow-profile';
+export const PROFILE_AVATAR_COLORS = [
+  '#6576e9', '#7657c8', '#d681a5', '#e4a74f', '#54ae91', '#50a9c1'
+];
+const DEFAULT_AVATAR_COLOR = PROFILE_AVATAR_COLORS[0];
 
 export function loadData() {
   try {
@@ -21,5 +26,43 @@ export function saveData(data) {
     localStorage.setItem(STORAGE_KEY, JSON.stringify({ subjects: data.subjects, sessions: data.sessions }));
   } catch (error) {
     console.error('FocusFlow could not save data to localStorage.', error);
+  }
+}
+
+// Profile storage uses a separate key so existing subjects and sessions stay untouched.
+export function loadProfile() {
+  try {
+    const savedProfile = JSON.parse(localStorage.getItem(PROFILE_STORAGE_KEY));
+    if (!savedProfile || typeof savedProfile !== 'object') return null;
+
+    const name = typeof savedProfile.name === 'string' ? savedProfile.name.trim() : '';
+    if (!name || name.length > 30) return null;
+
+    const hasValidColor = PROFILE_AVATAR_COLORS.includes(savedProfile.avatarColor);
+
+    return {
+      name,
+      avatarColor: hasValidColor ? savedProfile.avatarColor : DEFAULT_AVATAR_COLOR
+    };
+  } catch (error) {
+    console.warn('FocusFlow could not read the saved profile.', error);
+    return null;
+  }
+}
+
+export function saveProfile(profile) {
+  const name = typeof profile?.name === 'string' ? profile.name.trim() : '';
+  const avatarColor = profile?.avatarColor;
+
+  if (!name || name.length > 30 || !PROFILE_AVATAR_COLORS.includes(avatarColor)) {
+    return false;
+  }
+
+  try {
+    localStorage.setItem(PROFILE_STORAGE_KEY, JSON.stringify({ name, avatarColor }));
+    return true;
+  } catch (error) {
+    console.error('FocusFlow could not save the profile to localStorage.', error);
+    return false;
   }
 }

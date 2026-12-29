@@ -38,6 +38,7 @@ FocusFlow/
 │   ├── subjects.js
 │   ├── history.js
 │   ├── statistics.js
+│   ├── profile.js
 │   └── storage.js
 ├── assets/
 │   └── images/
@@ -71,7 +72,11 @@ Then open `http://localhost:5500` in your browser. Stop the server with `Ctrl+C`
 - `subjects.js` draws subject cards and connects their edit and delete buttons.
 - `history.js` draws the complete session list and the shorter recent-session list on the dashboard.
 - `statistics.js` calculates local-day and subject totals, formats time, and draws progress bars.
+- `profile.js` loads the profile, controls both profile menus, validates profile edits, and updates the existing avatars.
 - `storage.js` reads and writes the separate `subjects` and `sessions` collections in localStorage.
+
+Profile data is stored under the independent `focusflow-profile` key. Its shape is `{ name, avatarColor }`; saving it does not change the existing `focusflow-data` key.
+New users start with the saved display name `Student`. They can personalize the name and avatar colour later from either profile menu.
 
 Each HTML page has a `data-page` value on its `<body>`. `app.js` reads that value and starts only the matching page features. The sidebar is repeated across the HTML pages so each file can be opened directly and understood on its own.
 
@@ -81,10 +86,11 @@ If you are new to the project, read the files in this order:
 
 1. **`app.js`** — start here. It imports the other modules, loads the saved data, and decides which feature to show for the current HTML page.
 2. **`storage.js`** — see where the shared data comes from and how it is saved. The data object has two arrays: `subjects` and `sessions`.
-3. **`subjects.js`** — follow the subject list and its edit/delete buttons.
-4. **`timer.js`** — follow a session through idle → running → paused → completed.
-5. **`history.js`** — see how completed sessions are displayed.
-6. **`statistics.js`** — see how saved sessions become daily totals and progress bars.
+3. **`profile.js`** — follow the default profile, the two menus, and profile editing.
+4. **`subjects.js`** — follow the subject list and its edit/delete buttons.
+5. **`timer.js`** — follow a session through idle → running → paused → completed.
+6. **`history.js`** — see how completed sessions are displayed.
+7. **`statistics.js`** — see how saved sessions become daily totals and progress bars.
 
 The main data flow looks like this:
 
@@ -105,7 +111,8 @@ app.js ──→ storage.js
    ├────→ subjects.js ──→ statistics.js
    ├────→ history.js ───→ statistics.js
    ├────→ statistics.js
-   └────→ timer.js ─────→ statistics.js
+   ├────→ timer.js ─────→ statistics.js
+   └────→ profile.js ──→ storage.js
 ```
 
 Arrows mean “imports and uses.” `app.js` is the only module that coordinates all page features. The feature modules import small shared helpers from `statistics.js`; `storage.js` stays independent.
