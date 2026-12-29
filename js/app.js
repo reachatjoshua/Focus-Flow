@@ -1,0 +1,154 @@
+// app.js starts only the features that exist on the current HTML page.
+import { loadData, saveData } from './storage.js';
+import { renderSubjects, SUBJECT_COLORS } from './subjects.js';
+import { renderHistory } from './history.js';
+import { renderStatistics } from './statistics.js';
+import { createTimer } from './timer.js';
+
+const data = loadData();
+const currentPage = document.body.dataset.page;
+const pageTitles = {
+  dashboard: 'Overview',
+  timer: 'Focus timer',
+  subjects: 'My subjects',
+  history: 'Study history',
+  statistics: 'Statistics'
+};
+
+let selectedColor = SUBJECT_COLORS[0];
+let timer;
+
+function refreshPage() {
+  // Each module checks only the elements belonging to its own page.
+  if (currentPage === 'subjects') {
+    renderSubjects(data, openSubjectModal);
+  }
+
+  if (currentPage === 'dashboard' || currentPage === 'history') {
+    renderHistory(data);
+  }
+
+  if (['dashboard', 'timer', 'statistics'].includes(currentPage)) {
+    renderStatistics(data);
+  }
+
+  timer?.refreshSubjects();
+  saveData(data);
+}
+
+function openSubjectModal(subjectId = null) {
+  const subject = data.subjects.find(item => item.id === subjectId);
+  const isEditing = Boolean(subject);
+
+  document.querySelector('#subject-id').value = subject?.id || '';
+  document.querySelector('#subject-name').value = subject?.name || '';
+  document.querySelector('#modal-title').textContent = isEditing ? 'Edit subject' : 'Add a subject';
+  document.querySelector('#modal-save').textContent = isEditing ? 'Save changes' : 'Add subject';
+  document.querySelector('#form-error').textContent = '';
+
+  selectedColor = subject?.color || SUBJECT_COLORS[0];
+  renderColorChoices();
+  document.querySelector('#subject-modal').hidden = false;
+  document.querySelector('#subject-name').focus();
+}
+
+function renderColorChoices() {
+  const colorPicker = document.querySelector('#color-options');
+  colorPicker.innerHTML = SUBJECT_COLORS.map((color, index) => {
+    const isSelected = color === selectedColor;
+    return `
+      <button type="button" class="color-choice ${isSelected ? 'selected' : ''}"
+        style="background:${color}" data-color="${color}"
+        aria-label="Colour ${index + 1}" aria-pressed="${isSelected}"></button>`;
+  }).join('');
+
+  colorPicker.querySelectorAll('.color-choice').forEach(button => {
+    button.addEventListener('click', () => {
+      selectedColor = button.dataset.color;
+      renderColorChoices();
+    });
+  });
+}
+
+function closeSubjectModal() {
+  const modal = document.querySelector('#subject-modal');
+  if (!modal) return;
+  modal.hidden = true;
+  document.querySelector('#subject-form').reset();
+}
+
+function saveSubjectFromForm(event) {
+  event.preventDefault();
+
+  const name = document.querySelector('#subject-name').value.trim();
+  const subjectId = document.querySelector('#subject-id').value;
+  const errorMessage = document.querySelector('#form-error');
+
+  if (!name) {
+    errorMessage.textContent = 'Please enter a subject name.';
+    return;
+  }
+
+  const duplicateName = data.subjects.some(subject => {
+    const sameName = subject.name.toLocaleLowerCase() === name.toLocaleLowerCase();
+    const isDifferentSubject = subject.id !== subjectId;
+    return sameName && isDifferentSubject;
+  });
+
+  if (duplicateName) {
+    errorMessage.textContent = 'A subject with that name already exists.';
+    return;
+  }
+
+  if (subjectId) {
+    const subject = data.subjects.find(item => item.id === subjectId);
+    if (subject) Object.assign(subject, { name, color: selectedColor });
+  } else {
+    data.subjects.push({ id: crypto.randomUUID(), name, color: selectedColor });
+  }
+
+  closeSubjectModal();
+  refreshPage();
+}
+
+function connectSubjectForm() {
+  const form = document.querySelector('#subject-form');
+  if (!form) return;
+
+  document.querySelector('#add-subject').addEventListener('click', () => openSubjectModal());
+  document.querySelector('#modal-close').addEventListener('click', closeSubjectModal);
+  document.querySelector('#modal-cancel').addEventListener('click', closeSubjectModal);
+  form.addEventListener('submit', saveSubjectFromForm);
+
+  document.querySelector('#subject-modal').addEventListener('click', event => {
+    if (event.target.id === 'subject-modal') closeSubjectModal();
+  });
+
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape') closeSubjectModal();
+  });
+}
+
+function setUpSharedPageElements() {
+  document.querySelector('#today-date').textContent = new Date().toLocaleDateString(
+    undefined,
+    { weekday: 'short', month: 'short', day: 'numeric' }
+  );
+
+  document.querySelector('#breadcrumb-current').textContent = pageTitles[currentPage] || 'Overview';
+
+  document.querySelectorAll('[data-page-link]').forEach(link => {
+    link.classList.toggle('active', link.dataset.pageLink === currentPage);
+  });
+}
+
+setUpSharedPageElements();
+connectSubjectForm();
+
+// The timer page is the only page that needs a running timer object.
+if (currentPage === 'timer') {
+  timer = createTimer(data, refreshPage);
+}
+
+document.addEventListener('focusflow:data-changed', refreshPage);
+refreshPage();
