@@ -6,6 +6,7 @@ import { renderHistory } from './history.js';
 import { renderStatistics } from './statistics.js';
 import { createTimer } from './timer.js';
 import { setupProfileFeatures } from './profile.js';
+import { setupGoals } from './goals.js';
 
 const data = loadData();
 const currentPage = document.body.dataset.page;
@@ -19,6 +20,7 @@ const pageTitles = {
 
 let selectedColor = SUBJECT_COLORS[0];
 let timer;
+let goalTracker;
 
 function refreshPage() {
   // Data flows from here into the module for the current page.
@@ -36,6 +38,7 @@ function refreshPage() {
   }
 
   timer?.refreshSubjects();
+  goalTracker?.render();
   saveData(data);
 }
 
@@ -148,6 +151,7 @@ function setUpSharedPageElements() {
 setUpSharedPageElements();
 connectSubjectForm();
 setupProfileFeatures();
+goalTracker = setupGoals(data);
 
 // The timer page is the only page that needs a running timer object.
 if (currentPage === 'timer') {

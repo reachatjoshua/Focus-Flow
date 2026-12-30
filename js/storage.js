@@ -2,6 +2,8 @@
 // The saved object always has two collections: subjects and sessions.
 const STORAGE_KEY = 'focusflow-data';
 const PROFILE_STORAGE_KEY = 'focusflow-profile';
+const GOALS_STORAGE_KEY = 'focusflow-goals';
+const DEFAULT_DAILY_GOAL_SECONDS = 4 * 60 * 60;
 export const PROFILE_AVATAR_COLORS = [
   '#6576e9', '#7657c8', '#d681a5', '#e4a74f', '#54ae91', '#50a9c1'
 ];
@@ -63,6 +65,36 @@ export function saveProfile(profile) {
     return true;
   } catch (error) {
     console.error('FocusFlow could not save the profile to localStorage.', error);
+    return false;
+  }
+}
+
+// Daily goals use their own key and never modify subjects, sessions, or profile data.
+export function loadGoals() {
+  try {
+    const savedGoals = JSON.parse(localStorage.getItem(GOALS_STORAGE_KEY));
+    const seconds = savedGoals?.dailyTargetSeconds;
+
+    if (!Number.isInteger(seconds) || seconds < 60 || seconds > 24 * 60 * 60) {
+      return { dailyTargetSeconds: DEFAULT_DAILY_GOAL_SECONDS };
+    }
+
+    return { dailyTargetSeconds: seconds };
+  } catch (error) {
+    console.warn('FocusFlow could not read the saved study goal.', error);
+    return { dailyTargetSeconds: DEFAULT_DAILY_GOAL_SECONDS };
+  }
+}
+
+export function saveGoals(goals) {
+  const seconds = goals?.dailyTargetSeconds;
+  if (!Number.isInteger(seconds) || seconds < 60 || seconds > 24 * 60 * 60) return false;
+
+  try {
+    localStorage.setItem(GOALS_STORAGE_KEY, JSON.stringify({ dailyTargetSeconds: seconds }));
+    return true;
+  } catch (error) {
+    console.error('FocusFlow could not save the study goal.', error);
     return false;
   }
 }

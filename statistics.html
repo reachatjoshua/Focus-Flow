@@ -25,6 +25,7 @@
         <div class="profile"><div class="avatar">S</div><div><strong>Student</strong><small>Your study space</small></div><button class="profile-dots" id="settings-menu-trigger" type="button" aria-label="Open settings menu" aria-haspopup="true" aria-expanded="false">···</button>
           <div class="settings-dropdown" id="settings-dropdown" hidden>
             <button type="button" id="profile-edit-from-settings">Edit Profile</button>
+            <button type="button" id="goal-settings-open">Daily Study Goal</button>
             <button type="button" id="about-open">About FocusFlow</button>
           </div></div>
       </div>
@@ -39,11 +40,50 @@
           <div class="profile-dropdown" id="profile-dropdown" hidden>
             <strong id="profile-dropdown-name">Student</strong>
             <button type="button" id="profile-edit-from-avatar">Edit Profile</button>
+            <button type="button" id="goal-settings-open-profile">Daily Study Goal</button>
           </div>
         </div>
       </header>
       <div class="page-wrap">
         <section class="view active-view" aria-labelledby="statistics-heading">
+          <!-- Added goal components sit above the original Statistics content below. -->
+          <section class="panel daily-goal-card" aria-labelledby="daily-goal-heading">
+            <div class="goal-card-heading">
+              <div>
+                <p class="eyebrow">A LITTLE EVERY DAY</p>
+                <h2 id="daily-goal-heading">Daily Study Goal</h2>
+              </div>
+              <div class="goal-streak" aria-live="polite">
+                <span class="streak-flame">✦</span>
+                <strong id="daily-streak">0</strong>
+                <span id="daily-streak-caption">days in a row</span>
+                <small>Study streak</small>
+              </div>
+            </div>
+            <div class="goal-summary-grid">
+              <div><span class="goal-detail-label">YOUR DAILY GOAL</span><strong id="daily-goal-target">4h</strong></div>
+              <div><span class="goal-detail-label">STUDIED TODAY</span><strong id="daily-goal-studied">0m</strong></div>
+              <div><span class="goal-detail-label">TIME REMAINING</span><strong id="daily-goal-remaining">4h</strong></div>
+              <strong class="goal-percent" id="daily-goal-percent">0%</strong>
+            </div>
+            <div class="goal-progress-track" role="progressbar" aria-label="Daily study goal progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+              <div class="goal-progress-fill" id="daily-goal-bar"></div>
+            </div>
+            <p class="goal-message" id="daily-goal-message">4h left to reach today’s goal.</p>
+          </section>
+
+          <section class="panel weekly-progress-card" aria-labelledby="weekly-progress-heading">
+            <div class="goal-card-heading">
+              <div>
+                <p class="eyebrow">MONDAY — SUNDAY</p>
+                <h2 id="weekly-progress-heading">Weekly Study Progress</h2>
+              </div>
+              <div class="weekly-summary"><strong id="weekly-total-time">0m</strong><span>this week</span></div>
+            </div>
+            <div class="weekly-chart" id="weekly-study-chart" aria-label="Daily study time for this week"></div>
+            <p class="weekly-goal-summary"><strong id="weekly-goal-days">0 of 7 days</strong> reached your daily goal</p>
+          </section>
+
           <div class="page-heading"><div><p class="eyebrow">YOUR PROGRESS AT A GLANCE</p><h1 id="statistics-heading">Study statistics</h1><p class="subtitle">Celebrate the work you’re putting in, one session at a time.</p></div></div>
           <div class="stats-grid statistics-summary">
             <article class="stat-card">
@@ -59,7 +99,6 @@
             <div class="section-heading"><div><h2>Time by subject</h2><p>Today’s focused time across your subjects</p></div></div>
             <div id="statistics-breakdown" class="breakdown-list"></div>
           </section>
-          <div class="future-note"><span>✦</span><div><strong>Your progress has a story.</strong><p>Weekly study charts are a great next step for this space.</p></div></div>
         </section>
       </div>
     </main>
@@ -93,6 +132,46 @@
       <h2 id="about-title">About FocusFlow</h2>
       <p class="modal-subtitle">FocusFlow helps you organize subjects, track study sessions, and notice your progress. Your profile and study data are saved in this browser.</p>
       <div class="modal-actions"><button type="button" class="button button-primary" id="about-done">Got it</button></div>
+    </section>
+  </div>
+
+  <!-- Daily goal preferences are shared by the Statistics and Focus Timer pages. -->
+  <div class="modal-backdrop profile-modal-backdrop" id="goal-settings-modal" hidden>
+    <section class="modal profile-modal" role="dialog" aria-modal="true" aria-labelledby="goal-settings-title">
+      <button class="modal-close" id="goal-settings-close" type="button" aria-label="Close dialog">×</button>
+      <p class="eyebrow">DAILY TARGET</p>
+      <h2 id="goal-settings-title">Set your daily study goal</h2>
+      <p class="modal-subtitle">Choose a target that feels achievable for you.</p>
+      <form id="goal-settings-form">
+        <label class="field-label" for="goal-preset">DAILY STUDY GOAL</label>
+        <select class="select-input goal-preset" id="goal-preset">
+          <option value="3600">1 hour</option>
+          <option value="7200">2 hours</option>
+          <option value="10800">3 hours</option>
+          <option value="14400">4 hours</option>
+          <option value="18000">5 hours</option>
+          <option value="21600">6 hours</option>
+          <option value="custom">Custom target</option>
+        </select>
+        <div class="custom-goal-fields" id="custom-goal-fields" hidden>
+          <label class="field-label" for="custom-goal-hours">HOURS</label>
+          <select class="select-input" id="custom-goal-hours">
+            <option value="0">0 hours</option><option value="1">1 hour</option><option value="2">2 hours</option><option value="3">3 hours</option><option value="4">4 hours</option><option value="5">5 hours</option><option value="6">6 hours</option><option value="7">7 hours</option><option value="8">8 hours</option><option value="9">9 hours</option><option value="10">10 hours</option><option value="11">11 hours</option><option value="12">12 hours</option><option value="13">13 hours</option><option value="14">14 hours</option><option value="15">15 hours</option><option value="16">16 hours</option><option value="17">17 hours</option><option value="18">18 hours</option><option value="19">19 hours</option><option value="20">20 hours</option><option value="21">21 hours</option><option value="22">22 hours</option><option value="23">23 hours</option><option value="24">24 hours</option>
+          </select>
+          <label class="field-label" for="custom-goal-minutes">MINUTES</label>
+          <select class="select-input" id="custom-goal-minutes">
+            <option value="0">0 minutes</option>
+            <option value="15">15 minutes</option>
+            <option value="30">30 minutes</option>
+            <option value="45">45 minutes</option>
+          </select>
+        </div>
+        <p class="form-error" id="goal-settings-error" role="alert"></p>
+        <div class="modal-actions">
+          <button type="button" class="button button-secondary" id="goal-settings-cancel">Cancel</button>
+          <button type="submit" class="button button-primary">Save Goal</button>
+        </div>
+      </form>
     </section>
   </div>
 </body>

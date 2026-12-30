@@ -11,6 +11,7 @@ The interface is split into one HTML file per page. `index.html` is the dashboar
 - Saves completed sessions with subject, duration, and local date.
 - Shows recent and complete session history.
 - Displays today’s total, sessions, and subject breakdown.
+- Configurable daily study goal, weekly progress, and goal streak.
 - Saves subjects and sessions in browser `localStorage`.
 - Responsive layout for desktop, tablet, and mobile.
 
@@ -38,6 +39,7 @@ FocusFlow/
 │   ├── subjects.js
 │   ├── history.js
 │   ├── statistics.js
+│   ├── goals.js
 │   ├── profile.js
 │   └── storage.js
 ├── assets/
@@ -72,10 +74,12 @@ Then open `http://localhost:5500` in your browser. Stop the server with `Ctrl+C`
 - `subjects.js` draws subject cards and connects their edit and delete buttons.
 - `history.js` draws the complete session list and the shorter recent-session list on the dashboard.
 - `statistics.js` calculates local-day and subject totals, formats time, and draws progress bars.
+- `goals.js` reads the saved daily target, calculates daily progress, weekly totals, and goal streaks, and handles the goal editor.
 - `profile.js` loads the profile, controls both profile menus, validates profile edits, and updates the existing avatars.
-- `storage.js` reads and writes the separate `subjects` and `sessions` collections in localStorage.
+- `storage.js` reads and writes separate `subjects`, `sessions`, profile, and daily-goal data in localStorage.
 
 Profile data is stored under the independent `focusflow-profile` key. Its shape is `{ name, avatarColor }`; saving it does not change the existing `focusflow-data` key.
+Daily target settings are stored under `focusflow-goals`, separately from session and profile data.
 New users start with the saved display name `Student`. They can personalize the name and avatar colour later from either profile menu.
 
 Each HTML page has a `data-page` value on its `<body>`. `app.js` reads that value and starts only the matching page features. The sidebar is repeated across the HTML pages so each file can be opened directly and understood on its own.
@@ -184,7 +188,6 @@ This removes the subjects and sessions saved by FocusFlow in that browser.
 
 - Add configurable Pomodoro work and break intervals.
 - Add daily study goals and goal progress.
-- Add weekly study-time charts.
 - Add notifications when a session or break ends.
 - Consider whether editing a subject should also update the name snapshot shown in older sessions.
 - Add automated checks if the project grows; this starter intentionally has no build or test tooling.
