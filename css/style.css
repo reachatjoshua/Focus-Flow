@@ -61,14 +61,11 @@ button {
 }
 
 .brand-mark {
-  display: grid;
-  place-items: center;
+  display: block;
+  flex: 0 0 31px;
   width: 31px;
   height: 31px;
-  color: white;
-  background: var(--blue);
   border-radius: 10px;
-  font-size: 18px;
   box-shadow: 0 5px 12px #5369e83d;
 }
 
@@ -137,10 +134,8 @@ button {
 }
 
 .tip-icon {
-  display: grid;
-  place-items: center;
-  color: var(--blue);
-  background: #e8ebff;
+  display: block;
+  object-fit: contain;
   width: 25px;
   height: 25px;
   border-radius: 8px;
@@ -579,12 +574,10 @@ h1 {
 }
 
 .banner-sparkle {
-  font-size: 22px;
-  background: #ffffff26;
+  display: block;
+  object-fit: contain;
   width: 37px;
   height: 37px;
-  display: grid;
-  place-items: center;
   border-radius: 12px;
 }
 
@@ -754,12 +747,9 @@ h1 {
 .side-illustration {
   width: 40px;
   height: 40px;
-  display: grid;
-  place-items: center;
+  display: block;
+  object-fit: contain;
   border-radius: 13px;
-  color: #5369e8;
-  background: #eef0ff;
-  font-size: 20px;
   margin-bottom: 15px;
 }
 
@@ -1485,8 +1475,10 @@ h1 {
 
 .streak-flame {
   grid-row: span 2;
-  color: #df9a45;
-  font-size: 17px;
+  display: block;
+  width: 17px;
+  height: 17px;
+  object-fit: contain;
 }
 
 .goal-streak strong {
