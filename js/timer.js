@@ -91,6 +91,13 @@ export function createTimer(data, onSessionSaved) {
     updateDisplay();
   }
 
+  function resetSession() {
+    state = 'idle';
+    startedAt = null;
+    savedElapsedSeconds = 0;
+    updateDisplay();
+  }
+
   function completeSession() {
     if (state !== 'running' && state !== 'paused') return;
 
@@ -135,6 +142,14 @@ export function createTimer(data, onSessionSaved) {
     elements.subjectSelect.value = data.subjects.some(subject => subject.id === previousSubjectId)
       ? previousSubjectId
       : '';
+    updateTimerColor();
+  }
+
+  function updateTimerColor() {
+    const selectedSubject = data.subjects.find(subject => subject.id === elements.subjectSelect.value);
+
+    // Use the selected subject's existing colour. Clearing selection restores the CSS default.
+    elements.display.style.color = selectedSubject ? selectedSubject.color : '';
   }
 
   elements.startButton.addEventListener('click', startSession);
@@ -143,13 +158,18 @@ export function createTimer(data, onSessionSaved) {
   elements.completeButton.addEventListener('click', completeSession);
   elements.subjectSelect.addEventListener('change', () => {
     selectedSubjectId = elements.subjectSelect.value || null;
+    updateTimerColor();
   });
 
   refreshSubjects();
   updateDisplay();
 
   // app.js uses this when subjects are added, edited, or removed.
-  return { refreshSubjects };
+  return {
+    refreshSubjects,
+    reset: resetSession,
+    isActive: () => state === 'running' || state === 'paused'
+  };
 }
 
 function escapeHtml(value) {

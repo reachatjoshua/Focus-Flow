@@ -5,6 +5,7 @@ import { renderSubjects, SUBJECT_COLORS } from './subjects.js';
 import { renderHistory } from './history.js';
 import { renderStatistics } from './statistics.js';
 import { createTimer } from './timer.js';
+import { createPomodoroTimer } from './pomodoro.js';
 import { setupProfileFeatures } from './profile.js';
 import { setupGoals } from './goals.js';
 
@@ -20,6 +21,7 @@ const pageTitles = {
 
 let selectedColor = SUBJECT_COLORS[0];
 let timer;
+let pomodoroTimer;
 let goalTracker;
 
 function refreshPage() {
@@ -156,7 +158,50 @@ goalTracker = setupGoals(data);
 // The timer page is the only page that needs a running timer object.
 if (currentPage === 'timer') {
   timer = createTimer(data, refreshPage);
+  pomodoroTimer = createPomodoroTimer(data, refreshPage);
+  connectTimerModes();
 }
 
 document.addEventListener('focusflow:data-changed', refreshPage);
 refreshPage();
+
+function connectTimerModes() {
+  const normalButton = document.querySelector('#normal-mode-button');
+  const pomodoroButton = document.querySelector('#pomodoro-mode-button');
+  const normalView = document.querySelector('#normal-timer-view');
+  const pomodoroView = document.querySelector('#pomodoro-view');
+  const subjectBlock = document.querySelector('.timer-subject-select-block');
+  const normalSubjectSlot = document.querySelector('#normal-subject-slot');
+  const pomodoroSubjectSlot = document.querySelector('#pomodoro-subject-slot');
+
+  // Keep one shared subject selector so both timer modes use the same selection.
+  normalSubjectSlot.append(subjectBlock);
+
+  function showMode(mode) {
+    if (mode === 'pomodoro' && pomodoroView.hidden === false) return;
+    if (mode === 'normal' && normalView.hidden === false) return;
+
+    const hasActiveSession = timer.isActive() || pomodoroTimer.isActive();
+    if (hasActiveSession) {
+      const wantsToReset = window.confirm(
+        'A timer is running or paused. Switch modes and reset the unfinished session? Its time will not be saved.'
+      );
+      if (!wantsToReset) return;
+      timer.reset();
+      pomodoroTimer.reset();
+    }
+
+    const isPomodoro = mode === 'pomodoro';
+    (isPomodoro ? pomodoroSubjectSlot : normalSubjectSlot).append(subjectBlock);
+    normalView.hidden = isPomodoro;
+    pomodoroView.hidden = !isPomodoro;
+    normalButton.classList.toggle('selected', !isPomodoro);
+    pomodoroButton.classList.toggle('selected', isPomodoro);
+    normalButton.setAttribute('aria-selected', String(!isPomodoro));
+    pomodoroButton.setAttribute('aria-selected', String(isPomodoro));
+    pomodoroTimer.updateSubjectColour();
+  }
+
+  normalButton.addEventListener('click', () => showMode('normal'));
+  pomodoroButton.addEventListener('click', () => showMode('pomodoro'));
+}

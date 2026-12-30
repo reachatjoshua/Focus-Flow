@@ -3,7 +3,15 @@
 const STORAGE_KEY = 'focusflow-data';
 const PROFILE_STORAGE_KEY = 'focusflow-profile';
 const GOALS_STORAGE_KEY = 'focusflow-goals';
+const POMODORO_STORAGE_KEY = 'focusflow-pomodoro-settings';
 const DEFAULT_DAILY_GOAL_SECONDS = 4 * 60 * 60;
+const DEFAULT_POMODORO_SETTINGS = {
+  focusMinutes: 25,
+  shortBreakMinutes: 5,
+  longBreakMinutes: 15,
+  focusSessionsBeforeLongBreak: 4,
+  notificationsEnabled: false
+};
 export const PROFILE_AVATAR_COLORS = [
   '#6576e9', '#7657c8', '#d681a5', '#e4a74f', '#54ae91', '#50a9c1'
 ];
@@ -97,4 +105,46 @@ export function saveGoals(goals) {
     console.error('FocusFlow could not save the study goal.', error);
     return false;
   }
+}
+
+export function loadPomodoroSettings() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(POMODORO_STORAGE_KEY));
+    if (!saved || typeof saved !== 'object') return { ...DEFAULT_POMODORO_SETTINGS };
+
+    return {
+      focusMinutes: validWholeNumber(saved.focusMinutes, 1, 180, DEFAULT_POMODORO_SETTINGS.focusMinutes),
+      shortBreakMinutes: validWholeNumber(saved.shortBreakMinutes, 1, 60, DEFAULT_POMODORO_SETTINGS.shortBreakMinutes),
+      longBreakMinutes: validWholeNumber(saved.longBreakMinutes, 1, 90, DEFAULT_POMODORO_SETTINGS.longBreakMinutes),
+      focusSessionsBeforeLongBreak: validWholeNumber(saved.focusSessionsBeforeLongBreak, 1, 8, DEFAULT_POMODORO_SETTINGS.focusSessionsBeforeLongBreak),
+      notificationsEnabled: saved.notificationsEnabled === true
+    };
+  } catch (error) {
+    console.warn('FocusFlow could not read Pomodoro settings.', error);
+    return { ...DEFAULT_POMODORO_SETTINGS };
+  }
+}
+
+export function savePomodoroSettings(settings) {
+  const validSettings = {
+    focusMinutes: validWholeNumber(settings?.focusMinutes, 1, 180, 0),
+    shortBreakMinutes: validWholeNumber(settings?.shortBreakMinutes, 1, 60, 0),
+    longBreakMinutes: validWholeNumber(settings?.longBreakMinutes, 1, 90, 0),
+    focusSessionsBeforeLongBreak: validWholeNumber(settings?.focusSessionsBeforeLongBreak, 1, 8, 0),
+    notificationsEnabled: settings?.notificationsEnabled === true
+  };
+
+  if (Object.values(validSettings).some(value => value === 0)) return false;
+
+  try {
+    localStorage.setItem(POMODORO_STORAGE_KEY, JSON.stringify(validSettings));
+    return true;
+  } catch (error) {
+    console.error('FocusFlow could not save Pomodoro settings.', error);
+    return false;
+  }
+}
+
+function validWholeNumber(value, minimum, maximum, fallback) {
+  return Number.isInteger(value) && value >= minimum && value <= maximum ? value : fallback;
 }

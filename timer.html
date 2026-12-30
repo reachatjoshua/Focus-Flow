@@ -21,7 +21,7 @@
         <a class="nav-link" href="statistics.html" data-page-link="statistics"><span class="nav-icon">▥</span>Statistics</a>
       </nav>
       <div class="sidebar-bottom">
-        <div class="sidebar-tip"><span class="tip-icon">✦</span><strong>Small steps add up.</strong><p>Show up for a little while today. Your future self will thank you.</p></div>
+        <div class="sidebar-tip"><span class="tip-icon">✳</span><strong>Small steps add up.</strong><p>Show up for a little while today. Your future self will thank you.</p></div>
         <div class="profile"><div class="avatar">S</div><div><strong>Student</strong><small>Your study space</small></div><button class="profile-dots" id="settings-menu-trigger" type="button" aria-label="Open settings menu" aria-haspopup="true" aria-expanded="false">···</button>
           <div class="settings-dropdown" id="settings-dropdown" hidden>
             <button type="button" id="profile-edit-from-settings">Edit Profile</button>
@@ -47,28 +47,90 @@
       <div class="page-wrap">
         <section class="view active-view" aria-labelledby="timer-heading">
           <div class="page-heading"><div><p class="eyebrow">ONE THING AT A TIME</p><h1 id="timer-heading">Focus timer</h1><p class="subtitle">Settle in, choose a subject, and give it your attention.</p></div></div>
-          <div class="timer-layout">
-            <section class="panel timer-card">
-              <div class="timer-status"><span class="status-dot" id="timer-dot"></span><span id="timer-status">Ready when you are</span></div>
-              <div class="timer-face" id="timer-display">00:00:00</div>
-              <p class="timer-caption" id="timer-caption">Choose a subject to begin your session</p>
-              <label class="field-label" for="timer-subject">STUDYING</label>
-              <select id="timer-subject" class="select-input"><option value="">Select a subject</option></select>
-              <div class="timer-actions">
-                <button class="button button-primary" id="timer-start">▶ Start</button>
-                <button class="button button-secondary" id="timer-pause" disabled>Ⅱ Pause</button>
-                <button class="button button-secondary" id="timer-resume" disabled>▶ Resume</button>
-                <button class="button button-complete" id="timer-complete" disabled>✓ Complete session</button>
-              </div>
-            </section>
-            <aside class="panel timer-side">
-              <div class="side-illustration">✦</div><h3>Protect your focus</h3>
-              <p>One focused session at a time is all it takes to build a lasting habit.</p>
-              <div class="side-rule"></div>
-              <div class="mini-stat"><span>Today’s focused time</span><strong id="timer-today-time">0m</strong></div>
-              <div class="mini-stat"><span>Sessions completed</span><strong id="timer-today-count">0</strong></div>
-            </aside>
+          <div class="timer-mode-switch" role="tablist" aria-label="Timer mode">
+            <button class="timer-mode-button selected" id="normal-mode-button" type="button" role="tab" aria-selected="true">Normal Timer</button>
+            <button class="timer-mode-button" id="pomodoro-mode-button" type="button" role="tab" aria-selected="false">Pomodoro</button>
           </div>
+
+          <div id="normal-timer-view" class="timer-mode-panel">
+            <div class="timer-layout">
+              <section class="panel timer-card">
+                <div class="timer-status"><span class="status-dot" id="timer-dot"></span><span id="timer-status">Ready when you are</span></div>
+                <div class="timer-face" id="timer-display">00:00:00</div>
+                <p class="timer-caption" id="timer-caption">Choose a subject to begin your session</p>
+                <div class="timer-subject-slot" id="normal-subject-slot">
+                  <div class="timer-subject-select-block">
+                    <label class="field-label" for="timer-subject">STUDYING</label>
+                    <select id="timer-subject" class="select-input"><option value="">Select a subject</option></select>
+                  </div>
+                </div>
+                <div class="timer-actions">
+                  <button class="button button-primary" id="timer-start">▶ Start</button>
+                  <button class="button button-secondary" id="timer-pause" disabled>Ⅱ Pause</button>
+                  <button class="button button-secondary" id="timer-resume" disabled>▶ Resume</button>
+                  <button class="button button-complete" id="timer-complete" disabled>✓ Complete session</button>
+                </div>
+              </section>
+              <aside class="panel timer-side">
+                <div class="side-illustration">✳</div><h3>Protect your focus</h3>
+                <p>One focused session at a time is all it takes to build a lasting habit.</p>
+                <div class="side-rule"></div>
+                <div class="mini-stat"><span>Today’s focused time</span><strong id="timer-today-time">0m</strong></div>
+                <div class="mini-stat"><span>Sessions completed</span><strong id="timer-today-count">0</strong></div>
+              </aside>
+            </div>
+          </div>
+
+          <section id="pomodoro-view" class="pomodoro-view" hidden>
+            <div class="panel pomodoro-card" id="pomodoro-card">
+              <div class="pomodoro-phase" id="pomodoro-phase">Focus Session</div>
+              <div class="pomodoro-ring-wrap">
+                <svg class="pomodoro-ring" viewBox="0 0 260 260" aria-hidden="true">
+                  <circle class="pomodoro-ring-track" cx="130" cy="130" r="112"></circle>
+                  <circle class="pomodoro-ring-progress" id="pomodoro-progress-ring" cx="130" cy="130" r="112"></circle>
+                </svg>
+                <div class="pomodoro-ring-center">
+                  <div class="pomodoro-display" id="pomodoro-display">25:00</div>
+                  <p id="pomodoro-subject-name">Choose a subject for your focus session</p>
+                </div>
+              </div>
+              <div class="timer-subject-slot" id="pomodoro-subject-slot"></div>
+              <div class="pomodoro-session-details">
+                <strong id="pomodoro-session-number">Focus 1 of 4</strong>
+                <span><span id="pomodoro-completed-count">0</span> focus sessions completed</span>
+              </div>
+              <div class="pomodoro-cycle-dots" id="pomodoro-cycle-dots" aria-label="Pomodoro cycle progress"></div>
+              <p class="pomodoro-upcoming" id="pomodoro-upcoming">Up next: Short Break · 5 min</p>
+              <div class="pomodoro-status" id="pomodoro-status" aria-live="polite">Ready when you are</div>
+              <div class="timer-actions pomodoro-actions">
+                <button class="button button-primary" id="pomodoro-start" type="button">▶ Start</button>
+                <button class="button button-secondary" id="pomodoro-pause" type="button" disabled>Ⅱ Pause</button>
+                <button class="button button-secondary" id="pomodoro-resume" type="button" disabled>▶ Resume</button>
+                <button class="button button-secondary" id="pomodoro-reset" type="button" disabled>↻ Reset</button>
+              </div>
+              <div class="pomodoro-notice" id="pomodoro-notice" role="status" aria-live="polite" hidden>
+                <p id="pomodoro-notice-text"></p>
+                <button class="button button-primary" id="pomodoro-next" type="button" hidden>Start Short Break</button>
+              </div>
+              <details class="pomodoro-settings">
+                <summary>Pomodoro settings</summary>
+                <form id="pomodoro-settings-form">
+                  <div class="pomodoro-settings-grid">
+                    <label>Focus duration (minutes)<input id="pomodoro-focus-minutes" type="number" min="1" max="180" step="1" required></label>
+                    <label>Short break (minutes)<input id="pomodoro-short-break-minutes" type="number" min="1" max="60" step="1" required></label>
+                    <label>Long break (minutes)<input id="pomodoro-long-break-minutes" type="number" min="1" max="90" step="1" required></label>
+                    <label>Focus sessions before long break<input id="pomodoro-cycle-count" type="number" min="1" max="8" step="1" required></label>
+                  </div>
+                  <div class="pomodoro-settings-actions">
+                    <button class="button button-secondary" id="pomodoro-notifications-toggle" type="button">Enable desktop notifications</button>
+                    <button class="button button-primary" type="submit">Save settings</button>
+                  </div>
+                  <p class="pomodoro-settings-message" id="pomodoro-settings-message" aria-live="polite"></p>
+                </form>
+              </details>
+            </div>
+          </section>
+
           <section class="panel timer-goal-card" aria-label="Daily study goal progress">
             <div class="timer-goal-heading">
               <div><strong>Today’s study goal</strong><span id="timer-goal-today">0m</span> of <span id="timer-goal-target">4h</span></div>

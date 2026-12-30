@@ -8,6 +8,8 @@ The interface is split into one HTML file per page. `index.html` is the dashboar
 
 - Add, edit, and delete subjects with a colour.
 - Start, pause, resume, and complete a study session.
+- Switch between the original Normal Timer and a configurable Pomodoro timer.
+- Pomodoro focus sessions are saved separately into the same study history; breaks are not counted as study time.
 - Saves completed sessions with subject, duration, and local date.
 - Shows recent and complete session history.
 - Displays today’s total, sessions, and subject breakdown.
@@ -36,6 +38,7 @@ FocusFlow/
 ├── js/
 │   ├── app.js
 │   ├── timer.js
+│   ├── pomodoro.js
 │   ├── subjects.js
 │   ├── history.js
 │   ├── statistics.js
@@ -71,15 +74,17 @@ Then open `http://localhost:5500` in your browser. Stop the server with `Ctrl+C`
 
 - `app.js` is the coordinator. It connects the subject form and asks the feature modules used by the current page to update the screen.
 - `timer.js` owns the idle, running, paused, and completed timer states. It measures elapsed time using `Date.now()` so inactive tabs do not lose time.
+- `pomodoro.js` owns the focus and break countdowns. Completed focus periods are saved to the shared session list; breaks are never saved.
 - `subjects.js` draws subject cards and connects their edit and delete buttons.
 - `history.js` draws the complete session list and the shorter recent-session list on the dashboard.
 - `statistics.js` calculates local-day and subject totals, formats time, and draws progress bars.
 - `goals.js` reads the saved daily target, calculates daily progress, weekly totals, and goal streaks, and handles the goal editor.
 - `profile.js` loads the profile, controls both profile menus, validates profile edits, and updates the existing avatars.
-- `storage.js` reads and writes separate `subjects`, `sessions`, profile, and daily-goal data in localStorage.
+- `storage.js` reads and writes separate `subjects`, `sessions`, profile, daily-goal, and Pomodoro settings data in localStorage.
 
 Profile data is stored under the independent `focusflow-profile` key. Its shape is `{ name, avatarColor }`; saving it does not change the existing `focusflow-data` key.
 Daily target settings are stored under `focusflow-goals`, separately from session and profile data.
+Pomodoro settings are stored under `focusflow-pomodoro-settings`, separately from sessions, profile, and daily goal data. Defaults are 25-minute focus, 5-minute short break, 15-minute long break, and four focus sessions before a long break.
 New users start with the saved display name `Student`. They can personalize the name and avatar colour later from either profile menu.
 
 Each HTML page has a `data-page` value on its `<body>`. `app.js` reads that value and starts only the matching page features. The sidebar is repeated across the HTML pages so each file can be opened directly and understood on its own.
@@ -93,8 +98,9 @@ If you are new to the project, read the files in this order:
 3. **`profile.js`** — follow the default profile, the two menus, and profile editing.
 4. **`subjects.js`** — follow the subject list and its edit/delete buttons.
 5. **`timer.js`** — follow a session through idle → running → paused → completed.
-6. **`history.js`** — see how completed sessions are displayed.
-7. **`statistics.js`** — see how saved sessions become daily totals and progress bars.
+6. **`pomodoro.js`** — follow focus and break phases, timer settings, and the shared session save.
+7. **`history.js`** — see how completed sessions are displayed.
+8. **`statistics.js`** — see how saved sessions become daily totals and progress bars.
 
 The main data flow looks like this:
 
@@ -116,6 +122,8 @@ app.js ──→ storage.js
    ├────→ history.js ───→ statistics.js
    ├────→ statistics.js
    ├────→ timer.js ─────→ statistics.js
+   ├────→ pomodoro.js ─→ storage.js
+   │                    └→ statistics.js
    └────→ profile.js ──→ storage.js
 ```
 
@@ -146,6 +154,9 @@ rg -n "loadData|saveData|localStorage" js
 
 # Follow the timer callback back to the app
 rg -n "createTimer|onSessionSaved" js
+
+# Follow Pomodoro state, completion, and persistence
+rg -n "startPhase|finishPhase|startNextPhase|savePomodoroSettings|onFocusSaved" js/pomodoro.js js/storage.js js/app.js
 ```
 
 In VS Code, press **Ctrl+Shift+F** and search for the same terms to find them without using the terminal. `import` means “use something another file exports”; `export` means “make this function or value available to another file.”
@@ -186,8 +197,6 @@ This removes the subjects and sessions saved by FocusFlow in that browser.
 
 ## Future improvements / TODOs
 
-- Add configurable Pomodoro work and break intervals.
 - Add daily study goals and goal progress.
-- Add notifications when a session or break ends.
 - Consider whether editing a subject should also update the name snapshot shown in older sessions.
 - Add automated checks if the project grows; this starter intentionally has no build or test tooling.
