@@ -8,6 +8,7 @@ import { createTimer } from './timer.js';
 import { createPomodoroTimer } from './pomodoro.js';
 import { setupProfileFeatures } from './profile.js';
 import { setupGoals } from './goals.js';
+import { setupTasks } from './tasks.js';
 
 const data = loadData();
 const currentPage = document.body.dataset.page;
@@ -15,8 +16,10 @@ const pageTitles = {
   dashboard: 'Overview',
   timer: 'Focus timer',
   subjects: 'My subjects',
+  tasks: 'Tasks',
   history: 'Study history',
-  statistics: 'Statistics'
+  statistics: 'Statistics',
+  settings: 'Settings'
 };
 
 let selectedColor = SUBJECT_COLORS[0];
@@ -41,7 +44,8 @@ function refreshPage() {
 
   timer?.refreshSubjects();
   goalTracker?.render();
-  saveData(data);
+  // The Tasks page owns a separate localStorage key and does not write study data.
+  if (currentPage !== 'tasks') saveData(data);
 }
 
 function openSubjectModal(subjectId = null) {
@@ -154,6 +158,10 @@ setUpSharedPageElements();
 connectSubjectForm();
 setupProfileFeatures();
 goalTracker = setupGoals(data);
+
+if (currentPage === 'tasks') {
+  setupTasks();
+}
 
 // The timer page is the only page that needs a running timer object.
 if (currentPage === 'timer') {

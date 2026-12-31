@@ -37,7 +37,8 @@ function connectProfileMenus() {
   });
 
   document.querySelector('#profile-edit-from-avatar').addEventListener('click', openProfileEditor);
-  document.querySelector('#profile-edit-from-settings').addEventListener('click', openProfileEditor);
+  const settingsProfileButton = document.querySelector('#settings-edit-profile');
+  settingsProfileButton?.addEventListener('click', openProfileEditor);
 
   document.addEventListener('click', event => {
     if (!event.target.closest('.topbar-right')) {
@@ -52,7 +53,9 @@ function connectProfileMenus() {
   });
 
   document.addEventListener('keydown', event => {
-    if (event.key === 'Escape') closeProfileMenus();
+    if (event.key === 'Escape') {
+      closeProfileMenus();
+    }
   });
 }
 

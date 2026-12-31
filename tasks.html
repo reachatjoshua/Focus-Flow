@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#f6f7fb">
+  <title>FocusFlow — Tasks</title>
+  <link rel="stylesheet" href="css/style.css">
+  <script type="module" src="js/app.js"></script>
+</head>
+<body data-page="tasks">
+  <div class="app-shell">
+    <aside class="sidebar" aria-label="Main navigation">
+      <a class="brand" href="index.html" aria-label="FocusFlow dashboard"><img class="brand-mark" src="assets/images/focusflow-mark.svg" alt=""><span>focus<span class="brand-light">flow</span></span></a>
+      <p class="nav-label">WORKSPACE</p>
+      <nav class="main-nav">
+        <a class="nav-link" href="index.html" data-page-link="dashboard"><span class="nav-icon">⌂</span>Overview</a>
+        <a class="nav-link" href="timer.html" data-page-link="timer"><span class="nav-icon">◷</span>Focus timer</a>
+        <a class="nav-link" href="subjects.html" data-page-link="subjects"><span class="nav-icon">▦</span>My subjects</a>
+        <a class="nav-link" href="tasks.html" data-page-link="tasks"><span class="nav-icon">✓</span>Tasks</a>
+        <a class="nav-link" href="history.html" data-page-link="history"><span class="nav-icon">↺</span>Study history</a>
+        <a class="nav-link" href="statistics.html" data-page-link="statistics"><span class="nav-icon">▥</span>Statistics</a>
+        <a class="nav-link" href="settings.html" data-page-link="settings"><span class="nav-icon">⚙</span>Settings</a>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="sidebar-tip"><img class="tip-icon" src="assets/images/focusflow-mark.svg" alt=""><strong>Small steps add up.</strong><p>Show up for a little while today. Your future self will thank you.</p></div>
+        <div class="profile"><div class="avatar">S</div><div><strong>Student</strong><small>Your study space</small></div><button class="profile-dots" id="settings-menu-trigger" type="button" aria-label="Open settings menu" aria-haspopup="true" aria-expanded="false">···</button>
+          <div class="settings-dropdown" id="settings-dropdown" hidden>
+            <a href="settings.html" id="settings-open">Settings</a>
+            <button type="button" id="about-open">About FocusFlow</button>
+          </div></div>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar">
+        <div class="breadcrumb">Workspace <span>/</span> <strong id="breadcrumb-current">Tasks</strong></div>
+        <div class="topbar-right">
+          <span class="today-date" id="today-date"></span>
+          <button class="top-avatar" id="profile-avatar" type="button" aria-label="Open profile" aria-haspopup="true" aria-expanded="false">S</button>
+          <div class="profile-dropdown" id="profile-dropdown" hidden>
+            <strong id="profile-dropdown-name">Student</strong>
+            <button type="button" id="profile-edit-from-avatar">Edit Profile</button>
+            <button type="button" id="goal-settings-open-profile">Daily Study Goal</button>
+          </div>
+        </div>
+      </header>
+      <div class="page-wrap">
+        <section class="view active-view task-page" aria-labelledby="tasks-heading">
+          <div class="page-heading">
+            <div>
+              <h1 id="tasks-heading">Tasks</h1>
+              <p class="subtitle">Keep track of what matters today.</p>
+            </div>
+            <span class="task-day-note">Your day, organised</span>
+          </div>
+
+          <div class="task-composer">
+            <div class="task-input-bar">
+              <input id="task-quick-title" maxlength="120" placeholder="Add a task..." aria-label="Start a new task">
+              <button class="task-add-trigger" id="task-open" type="button" aria-label="Open task form">＋</button>
+            </div>
+          </div>
+
+          <div class="modal-backdrop task-modal-backdrop" id="task-modal" hidden>
+            <section class="modal task-modal" role="dialog" aria-modal="true" aria-labelledby="task-modal-heading">
+              <button class="modal-close" id="task-modal-close" type="button" aria-label="Close task form">×</button>
+              <p class="eyebrow">TASK DETAILS</p>
+              <h2 id="task-modal-heading">Add a task</h2>
+              <p class="modal-subtitle">Write down what you want to get done.</p>
+              <form id="task-form">
+                <label class="task-modal-label" for="task-title">TASK TITLE</label>
+                <input class="task-modal-title-input" id="task-title" maxlength="120" placeholder="e.g. Prepare meeting notes" required>
+                <div class="task-fields-grid">
+                  <label class="task-form-field task-description-field" for="task-description">
+                    <span>Description <small>(optional)</small></span>
+                    <textarea id="task-description" maxlength="500" rows="2" placeholder="Add a note"></textarea>
+                  </label>
+                  <label class="task-form-field" for="task-category"><span>Category</span>
+                    <select id="task-category"><option>Study</option><option>Personal</option><option>Meeting</option><option>Work</option><option>Other</option></select>
+                  </label>
+                  <label class="task-form-field" for="task-due-date"><span>Due date <small>(optional)</small></span>
+                    <input id="task-due-date" type="date">
+                  </label>
+                  <label class="task-form-field" for="task-priority"><span>Priority</span>
+                    <select id="task-priority"><option>Low</option><option selected>Medium</option><option>High</option></select>
+                  </label>
+                </div>
+                <p class="form-error task-form-message" id="task-form-message" role="status" aria-live="polite"></p>
+                <div class="task-form-actions">
+                  <button class="button button-secondary" id="task-cancel" type="button">Cancel</button>
+                  <button class="button button-primary" id="task-submit" type="submit">Add task</button>
+                </div>
+              </form>
+            </section>
+          </div>
+
+          <div class="task-toolbar">
+            <div class="task-tabs" id="task-tabs" role="group" aria-label="Filter tasks">
+              <button class="task-tab selected" type="button" data-task-filter="all" aria-pressed="true">All <span id="task-count-all">0</span></button>
+              <button class="task-tab" type="button" data-task-filter="today" aria-pressed="false">Today <span id="task-count-today">0</span></button>
+              <button class="task-tab" type="button" data-task-filter="upcoming" aria-pressed="false">Upcoming <span id="task-count-upcoming">0</span></button>
+              <button class="task-tab" type="button" data-task-filter="completed" aria-pressed="false">Completed <span id="task-count-completed">0</span></button>
+            </div>
+            <div class="task-filters" id="task-filters">
+              <label><span class="visually-hidden">Filter by category</span>
+                <select id="task-filter-category" aria-label="Filter tasks by category">
+                  <option value="all">All categories</option><option>Study</option><option>Personal</option><option>Meeting</option><option>Work</option><option>Other</option>
+                </select>
+              </label>
+              <label><span class="visually-hidden">Filter by priority</span>
+                <select id="task-filter-priority" aria-label="Filter tasks by priority">
+                  <option value="all">All priorities</option><option>Low</option><option>Medium</option><option>High</option>
+                </select>
+              </label>
+            </div>
+          </div>
+
+          <section class="task-list-area" aria-labelledby="task-list-heading">
+            <div class="task-list-heading-row">
+              <h2 id="task-list-heading">Your tasks</h2>
+              <span id="task-visible-count"></span>
+            </div>
+            <div class="task-list" id="task-groups"></div>
+          </section>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <!-- Profile setup and editing share this one dialog. -->
+  <div class="modal-backdrop profile-modal-backdrop" id="profile-modal" hidden>
+    <section class="modal profile-modal" role="dialog" aria-modal="true" aria-labelledby="profile-modal-title">
+      <p class="eyebrow">YOUR FOCUSFLOW PROFILE</p>
+      <h2 id="profile-modal-title">Edit Profile</h2>
+      <p class="modal-subtitle" id="profile-modal-subtitle">Update your display name or avatar colour.</p>
+      <form id="profile-form">
+        <label class="field-label" for="profile-name">DISPLAY NAME</label>
+        <input class="text-input" id="profile-name" maxlength="30" autocomplete="name" placeholder="Your name" required>
+        <label class="field-label profile-color-label">AVATAR COLOUR</label>
+        <div class="profile-colors" id="profile-colors"></div>
+        <p class="form-error" id="profile-error" role="alert"></p>
+        <div class="modal-actions">
+          <button type="button" class="button button-secondary" id="profile-cancel">Cancel</button>
+          <button type="submit" class="button button-primary" id="profile-save">Save Changes</button>
+        </div>
+      </form>
+    </section>
+  </div>
+
+  <!-- A small informational dialog opened from the sidebar menu. -->
+  <div class="modal-backdrop profile-modal-backdrop" id="about-modal" hidden>
+    <section class="modal profile-modal" role="dialog" aria-modal="true" aria-labelledby="about-title">
+      <button class="modal-close" id="about-close" type="button" aria-label="Close dialog">×</button>
+      <p class="eyebrow">ABOUT</p>
+      <h2 id="about-title">About FocusFlow</h2>
+      <p class="modal-subtitle">FocusFlow helps you organize subjects, track study sessions, and notice your progress. Your profile and study data are saved in this browser.</p>
+      <div class="modal-actions"><button type="button" class="button button-primary" id="about-done">Got it</button></div>
+    </section>
+  </div>
+
+  <!-- Daily goal preferences are shared by the Statistics and Focus Timer pages. -->
+  <div class="modal-backdrop profile-modal-backdrop" id="goal-settings-modal" hidden>
+    <section class="modal profile-modal" role="dialog" aria-modal="true" aria-labelledby="goal-settings-title">
+      <button class="modal-close" id="goal-settings-close" type="button" aria-label="Close dialog">×</button>
+      <p class="eyebrow">DAILY TARGET</p>
+      <h2 id="goal-settings-title">Set your daily study goal</h2>
+      <p class="modal-subtitle">Choose a target that feels achievable for you.</p>
+      <form id="goal-settings-form">
+        <label class="field-label" for="goal-preset">DAILY STUDY GOAL</label>
+        <select class="select-input goal-preset" id="goal-preset">
+          <option value="3600">1 hour</option>
+          <option value="7200">2 hours</option>
+          <option value="10800">3 hours</option>
+          <option value="14400">4 hours</option>
+          <option value="18000">5 hours</option>
+          <option value="21600">6 hours</option>
+          <option value="custom">Custom target</option>
+        </select>
+        <div class="custom-goal-fields" id="custom-goal-fields" hidden>
+          <label class="field-label" for="custom-goal-hours">HOURS</label>
+          <select class="select-input" id="custom-goal-hours">
+            <option value="0">0 hours</option><option value="1">1 hour</option><option value="2">2 hours</option><option value="3">3 hours</option><option value="4">4 hours</option><option value="5">5 hours</option><option value="6">6 hours</option><option value="7">7 hours</option><option value="8">8 hours</option><option value="9">9 hours</option><option value="10">10 hours</option><option value="11">11 hours</option><option value="12">12 hours</option><option value="13">13 hours</option><option value="14">14 hours</option><option value="15">15 hours</option><option value="16">16 hours</option><option value="17">17 hours</option><option value="18">18 hours</option><option value="19">19 hours</option><option value="20">20 hours</option><option value="21">21 hours</option><option value="22">22 hours</option><option value="23">23 hours</option><option value="24">24 hours</option>
+          </select>
+          <label class="field-label" for="custom-goal-minutes">MINUTES</label>
+          <select class="select-input" id="custom-goal-minutes">
+            <option value="0">0 minutes</option>
+            <option value="15">15 minutes</option>
+            <option value="30">30 minutes</option>
+            <option value="45">45 minutes</option>
+          </select>
+        </div>
+        <p class="form-error" id="goal-settings-error" role="alert"></p>
+        <div class="modal-actions">
+          <button type="button" class="button button-secondary" id="goal-settings-cancel">Cancel</button>
+          <button type="submit" class="button button-primary">Save Goal</button>
+        </div>
+      </form>
+    </section>
+  </div>
+</body>
+</html>

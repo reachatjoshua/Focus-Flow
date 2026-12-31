@@ -41,8 +41,8 @@ FocusFlow is a personal study productivity application that helps students track
 - Used array methods such as filter(), reduce(), map() ,forEach()and sort().
 ### Study goals
 - Added study time goal which helps individuals to asses their progress throughout the week.
-### Addition of Podomoro
-- Added Podomoro technique for study timer with variable setting of time and each podomoro session will be added.
+### Addition of Pomodoro
+- Added Pomodoro technique for study timer with variable setting of time and each podomoro session will be added.
 ## 6. Challenges and Solutions
 
 ### Challenge 1: Maintaining timer accuracy
@@ -54,6 +54,10 @@ FocusFlow is a personal study productivity application that helps students track
 
 **Solution:** When a subject is deleted, only the subject is removed from the subjects array of locaStorage. Its completed sessions are retained in the sessions array so that the study history remains available.(This felt like simple and better than consitently deleting the stud sessions and related data).
 ## 7. Future Improvements
-** Like to also add a provison of seeing the progresss int he previous weeks .Now currently they can only seee the current weeks progrees.
+** Like to also add a provison of seeing the progresss happened in previous weeks .Now currently they can only seee the current weeks progrees.
 
 ** The structure in which i developed my code timer will refresh and does not  get added to the study sessions as we go to any other modules within the website(Timer works perfectly even if we change or move to other websites).So i like to bring a change for this in future.
+
+**Setting up light music option in background in Pomodoro page.
+
+** Setting up a database (via Supabase) and brining up login page.Database is meant to store user credentials and also store study sessions and progress in long term.

@@ -4,6 +4,7 @@ const STORAGE_KEY = 'focusflow-data';
 const PROFILE_STORAGE_KEY = 'focusflow-profile';
 const GOALS_STORAGE_KEY = 'focusflow-goals';
 const POMODORO_STORAGE_KEY = 'focusflow-pomodoro-settings';
+const TASKS_STORAGE_KEY = 'focusflow-tasks';
 const DEFAULT_DAILY_GOAL_SECONDS = 4 * 60 * 60;
 const DEFAULT_POMODORO_SETTINGS = {
   focusMinutes: 25,
@@ -145,6 +146,54 @@ export function savePomodoroSettings(settings) {
   }
 }
 
+// Tasks have a separate key so they never change study sessions, goals, or profile data.
+export function loadTasks() {
+  try {
+    const savedTasks = JSON.parse(localStorage.getItem(TASKS_STORAGE_KEY));
+    if (!Array.isArray(savedTasks)) return [];
+
+    return savedTasks
+      .filter(task => task && typeof task === 'object' && typeof task.id === 'string')
+      .map(task => ({
+        id: task.id,
+        title: typeof task.title === 'string' ? task.title.trim() : '',
+        description: typeof task.description === 'string' ? task.description : '',
+        category: ['Study', 'Personal', 'Meeting', 'Work', 'Other'].includes(task.category)
+          ? task.category
+          : 'Other',
+        dueDate: validTaskDate(task.dueDate) ? task.dueDate : '',
+        priority: ['Low', 'Medium', 'High'].includes(task.priority) ? task.priority : 'Medium',
+        completed: task.completed === true,
+        completedAt: typeof task.completedAt === 'string' ? task.completedAt : null,
+        createdAt: typeof task.createdAt === 'string' ? task.createdAt : ''
+      }))
+      .filter(task => task.title);
+  } catch (error) {
+    console.warn('FocusFlow could not read saved tasks; starting with an empty list.', error);
+    return [];
+  }
+}
+
+export function saveTasks(tasks) {
+  if (!Array.isArray(tasks)) return false;
+
+  try {
+    localStorage.setItem(TASKS_STORAGE_KEY, JSON.stringify(tasks));
+    return true;
+  } catch (error) {
+    console.error('FocusFlow could not save tasks to localStorage.', error);
+    return false;
+  }
+}
+
 function validWholeNumber(value, minimum, maximum, fallback) {
   return Number.isInteger(value) && value >= minimum && value <= maximum ? value : fallback;
+}
+
+function validTaskDate(value) {
+  if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+
+  const [year, month, day] = value.split('-').map(Number);
+  const date = new Date(year, month - 1, day);
+  return date.getFullYear() === year && date.getMonth() === month - 1 && date.getDate() === day;
 }

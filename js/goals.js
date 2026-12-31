@@ -142,7 +142,7 @@ function connectGoalSettings(getSettings, onSaved) {
     modal.hidden = false;
   };
 
-  document.querySelectorAll('#goal-settings-open, #goal-settings-open-profile').forEach(button => {
+  document.querySelectorAll('#settings-edit-goal, #goal-settings-open-profile').forEach(button => {
     button.addEventListener('click', openGoalEditor);
   });
 
