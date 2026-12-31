@@ -6,13 +6,13 @@ const DEFAULT_COLOR = PROFILE_AVATAR_COLORS[0];
 let profile = loadProfile() || { name: 'Student', avatarColor: DEFAULT_COLOR };
 let selectedAvatarColor = profile.avatarColor;
 
-export function setupProfileFeatures() {
+export function setupProfileFeatures({ createDefaultProfile = true } = {}) {
   connectProfileMenus();
   connectProfileModal();
   connectAboutModal();
 
   // A new user gets a usable default profile without seeing a setup popup.
-  if (!loadProfile()) saveProfile(profile);
+  if (createDefaultProfile && !loadProfile()) saveProfile(profile);
   updateProfileDisplay();
 }
 

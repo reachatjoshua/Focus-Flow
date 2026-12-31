@@ -5,6 +5,7 @@ const PROFILE_STORAGE_KEY = 'focusflow-profile';
 const GOALS_STORAGE_KEY = 'focusflow-goals';
 const POMODORO_STORAGE_KEY = 'focusflow-pomodoro-settings';
 const TASKS_STORAGE_KEY = 'focusflow-tasks';
+const RESOURCES_STORAGE_KEY = 'focusflow-resources';
 const DEFAULT_DAILY_GOAL_SECONDS = 4 * 60 * 60;
 const DEFAULT_POMODORO_SETTINGS = {
   focusMinutes: 25,
@@ -182,6 +183,57 @@ export function saveTasks(tasks) {
     return true;
   } catch (error) {
     console.error('FocusFlow could not save tasks to localStorage.', error);
+    return false;
+  }
+}
+
+// Resources use their own key so links never modify study, profile, goal, or task data.
+export function loadResources() {
+  try {
+    const savedResources = JSON.parse(localStorage.getItem(RESOURCES_STORAGE_KEY));
+    if (!Array.isArray(savedResources)) return [];
+
+    return savedResources
+      .filter(resource => resource && typeof resource === 'object')
+      .map(resource => ({
+        id: typeof resource.id === 'string' ? resource.id : '',
+        title: typeof resource.title === 'string' ? resource.title.trim() : '',
+        url: validResourceUrl(resource.url) ? resource.url.trim() : '',
+        subjectId: typeof resource.subjectId === 'string' ? resource.subjectId : '',
+        type: ['YouTube', 'Online PDF', 'Website', 'Google Drive', 'Online Course', 'Other'].includes(resource.type)
+          ? resource.type
+          : 'Other',
+        description: typeof resource.description === 'string' ? resource.description : '',
+        isFavourite: resource.isFavourite === true,
+        createdAt: typeof resource.createdAt === 'string' ? resource.createdAt : '',
+        updatedAt: typeof resource.updatedAt === 'string' ? resource.updatedAt : ''
+      }))
+      .filter(resource => resource.id && resource.title && resource.url);
+  } catch (error) {
+    console.warn('FocusFlow could not read saved resources; starting with an empty library.', error);
+    return [];
+  }
+}
+
+export function saveResources(resources) {
+  if (!Array.isArray(resources)) return false;
+
+  try {
+    localStorage.setItem(RESOURCES_STORAGE_KEY, JSON.stringify(resources));
+    return true;
+  } catch (error) {
+    console.error('FocusFlow could not save resources to localStorage.', error);
+    return false;
+  }
+}
+
+function validResourceUrl(value) {
+  if (typeof value !== 'string') return false;
+
+  try {
+    const parsedUrl = new URL(value.trim());
+    return parsedUrl.protocol === 'http:' || parsedUrl.protocol === 'https:';
+  } catch {
     return false;
   }
 }

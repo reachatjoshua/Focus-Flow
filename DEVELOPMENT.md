@@ -43,6 +43,8 @@ FocusFlow is a personal study productivity application that helps students track
 - Added study time goal which helps individuals to asses their progress throughout the week.
 ### Addition of Pomodoro
 - Added Pomodoro technique for study timer with variable setting of time and each podomoro session will be added.
+### Addition of tasks field in dashboard
+- Added task field where the user can add tasks along with due dates and priority level.They can see their tasks filtered as upcoming,completed and today.
 ## 6. Challenges and Solutions
 
 ### Challenge 1: Maintaining timer accuracy
@@ -61,3 +63,4 @@ FocusFlow is a personal study productivity application that helps students track
 **Setting up light music option in background in Pomodoro page.
 
 ** Setting up a database (via Supabase) and brining up login page.Database is meant to store user credentials and also store study sessions and progress in long term.
+
