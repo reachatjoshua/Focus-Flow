@@ -1,6 +1,7 @@
 # FocusFlow — Study Session Tracker
 
 > 🎥 [**Watch the FocusFlow Demo**](https://youtu.be/-8ZVGM5D0t4) — see the project in action.
+> 🌐 [**Open the Live FocusFlow Website**](https://focus-flow-ochre-three.vercel.app/)
 
 FocusFlow is a clean, responsive study dashboard built as a beginner-friendly foundation for a student project. It helps you organize subjects, time focused sessions, and review the time you have invested.
 
