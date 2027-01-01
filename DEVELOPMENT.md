@@ -1,7 +1,7 @@
 # FocusFlow – Development Documentation
 
 ## 1. Project Overview
-FocusFlow is a personal study productivity application that helps students track their study sessions, manage subjects and monitor their study progress.
+FocusFlow is a personal study productivity application that helps students track their study sessions, manage subjects, and monitor their study progress.
 
 ## 2. Technology Stack
 - HTML – Structure of the application
@@ -20,47 +20,61 @@ FocusFlow is a personal study productivity application that helps students track
 ## 4. Important Technical Decisions
 
 ### Decision 1: Using localStorage
-**Reason:** To preserve subjects and study sessions across browser refreshes without requiring a backend.(It was also mentioned within technical guidelines).
+**Reason:** To preserve subjects and study sessions across browser refreshes without requiring a backend. This was also mentioned in the technical guidelines.
 
 ### Decision 2: Modular JavaScript
-**Reason:** To separate responsibilities and make the application easier to maintain.This makes code visibilty and understanding better fo future changes. 
+**Reason:** To separate responsibilities and make the application easier to maintain. This makes the code easier to see and understand when making future changes.
 
 ## 5. Feature Implementation
 
 ### Study Timer
-- Implemented Start, Pause, Resume and Complete functionality.
+- Implemented Start, Pause, Resume, and Complete functionality.
 - Used timestamps to calculate elapsed time.
 - Stored completed sessions for future statistics.
 
 ### Subject Management
-- Implemented adding, editing and deleting subjects.
+- Implemented adding, editing, and deleting subjects.
 - Connected subjects with their study sessions using subject IDs.
 
 ### Statistics
 - Calculated daily study duration and session counts.
-- Used array methods such as filter(), reduce(), map() ,forEach()and sort().
-### Study goals
-- Added study time goal which helps individuals to asses their progress throughout the week.
+- Used array methods such as `filter()`, `reduce()`, `map()`, `forEach()`, and `sort()`.
+
+### Study Goals
+- Added a study time goal to help individuals assess their progress throughout the week.
+
 ### Addition of Pomodoro
-- Added Pomodoro technique for study timer with variable setting of time and each podomoro session will be added.
-### Addition of tasks field in dashboard
-- Added task field where the user can add tasks along with due dates and priority level.They can see their tasks filtered as upcoming,completed and today.
+- Added the Pomodoro technique to the study timer, with adjustable session durations. Each completed Pomodoro focus session is added to the study history.
+
+### Tasks Section in the Dashboard
+- Added a Tasks section where users can add tasks with due dates and priority levels. They can filter their tasks by upcoming, completed, and today.
+
+### Resources Section
+- This helps students store important URLs for subject-related videos, PDFs, files, and other resources.
+
 ## 6. Challenges and Solutions
 
-### Challenge 1: Maintaining timer accuracy
-**Problem:** The timer was becoming inaccurate when the browser tab was inactive because setInterval() does not guarantee execution at exact one-second intervals. This could cause the displayed study time to differ from the actual time spent studying.
+### Challenge 1: Understanding JavaScript
+**Problem:** It was difficult for me to understand the JavaScript and how it was used to make the interface work.
 
-**Solution:** Used Date.now() to calculate elapsed time based on timestamps.
+**Solution:** I used AI for help and started learning how each part of the code works with the DOM. I am still learning.
+
+### Challenge 2: Maintaining timer accuracy
+**Problem:** The timer was becoming inaccurate when the browser tab was inactive because `setInterval()` does not guarantee execution at an exact one-second interval. This could cause the displayed study time to differ from the actual time spent studying.
+
+**Solution:** Used `Date.now()` to calculate elapsed time based on timestamps.
+
 ### Challenge 2: Deletion of a subject
 **Problem:** Deleting a subject could affect other related data, such as completed study sessions associated with that subject. Removing the subject carelessly could result in losing previously recorded study history or creating inconsistent data.
 
-**Solution:** When a subject is deleted, only the subject is removed from the subjects array of locaStorage. Its completed sessions are retained in the sessions array so that the study history remains available.(This felt like simple and better than consitently deleting the stud sessions and related data).
+**Solution:** When a subject is deleted, only the subject is removed from the subjects array in localStorage. Its completed sessions are retained in the sessions array so that the study history remains available. I felt this was simpler than continuously deleting study sessions and related data.
+
 ## 7. Future Improvements
-** Like to also add a provison of seeing the progresss happened in previous weeks .Now currently they can only seee the current weeks progrees.
+- I would also like to add a way to see progress from previous weeks. Currently, users can only see the current week's progress.
 
-** The structure in which i developed my code timer will refresh and does not  get added to the study sessions as we go to any other modules within the website(Timer works perfectly even if we change or move to other websites).So i like to bring a change for this in future.
+- The way I developed the timer means it resets and the unfinished time is not added to study sessions when I navigate to another module in the website. The timer continues to measure time when its browser tab is in the background, but I would like to improve how it handles navigation in the future.
 
-**Setting up light music option in background in Pomodoro page.
+- Set up a light music option in the background on the Pomodoro page.
 
-** Setting up a database (via Supabase) and brining up login page.Database is meant to store user credentials and also store study sessions and progress in long term.
+- Set up a database using Supabase and add a login page. The database would store user credentials, study sessions, and progress over the long term. It could also store important resources as PDFs, not just URLs.
 

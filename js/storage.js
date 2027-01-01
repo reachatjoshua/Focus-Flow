@@ -6,6 +6,7 @@ const GOALS_STORAGE_KEY = 'focusflow-goals';
 const POMODORO_STORAGE_KEY = 'focusflow-pomodoro-settings';
 const TASKS_STORAGE_KEY = 'focusflow-tasks';
 const RESOURCES_STORAGE_KEY = 'focusflow-resources';
+const DEFAULT_SUBJECT_COLOR = '#6576e9';
 const DEFAULT_DAILY_GOAL_SECONDS = 4 * 60 * 60;
 const DEFAULT_POMODORO_SETTINGS = {
   focusMinutes: 25,
@@ -24,8 +25,13 @@ export function loadData() {
     const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
     if (!saved || typeof saved !== 'object') return { subjects: [], sessions: [] };
     return {
-      subjects: Array.isArray(saved.subjects) ? saved.subjects : [],
-      sessions: Array.isArray(saved.sessions) ? saved.sessions : []
+      // Validate individual records too, because every page uses these arrays to render UI.
+      subjects: Array.isArray(saved.subjects)
+        ? saved.subjects.map(normalizeSubject).filter(Boolean)
+        : [],
+      sessions: Array.isArray(saved.sessions)
+        ? saved.sessions.map(normalizeStudySession).filter(Boolean)
+        : []
     };
   } catch (error) {
     console.warn('FocusFlow could not read saved data; starting with an empty workspace.', error);
@@ -236,6 +242,49 @@ function validResourceUrl(value) {
   } catch {
     return false;
   }
+}
+
+function normalizeSubject(subject) {
+  if (!subject || typeof subject !== 'object' || Array.isArray(subject)) return null;
+
+  const id = typeof subject.id === 'string' ? subject.id.trim() : '';
+  const name = typeof subject.name === 'string' ? subject.name.trim() : '';
+  if (!id || !name) return null;
+
+  // Only accept plain hex colours before values are interpolated into style attributes.
+  const color = typeof subject.color === 'string' && /^#[0-9a-f]{6}$/i.test(subject.color)
+    ? subject.color
+    : DEFAULT_SUBJECT_COLOR;
+
+  return { ...subject, id, name, color };
+}
+
+function normalizeStudySession(session) {
+  if (!session || typeof session !== 'object' || Array.isArray(session)) return null;
+
+  const duration = Number(session.duration);
+  if (!Number.isFinite(duration) || duration <= 0) return null;
+
+  const completedAt = typeof session.completedAt === 'string' ? session.completedAt : '';
+  const completedDate = completedAt ? new Date(completedAt) : null;
+  const date = validTaskDate(session.date)
+    ? session.date
+    : completedDate && !Number.isNaN(completedDate.getTime())
+      ? `${completedDate.getFullYear()}-${String(completedDate.getMonth() + 1).padStart(2, '0')}-${String(completedDate.getDate()).padStart(2, '0')}`
+      : '';
+
+  if (!date) return null;
+  const safeDuration = Math.floor(duration);
+  if (safeDuration <= 0) return null;
+
+  return {
+    ...session,
+    duration: safeDuration,
+    date,
+    subjectId: typeof session.subjectId === 'string' ? session.subjectId : '',
+    subjectName: typeof session.subjectName === 'string' ? session.subjectName : '',
+    completedAt
+  };
 }
 
 function validWholeNumber(value, minimum, maximum, fallback) {

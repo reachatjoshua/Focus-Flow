@@ -27,9 +27,9 @@ export function renderSubjects(data, openEditor) {
         <div class="subject-card-top">
           <span class="subject-mark" style="color:${subject.color};background:${subject.color}18">▦</span>
           <div class="subject-menu">
-            <button class="icon-button" data-edit="${subject.id}"
+            <button class="icon-button" data-edit="${escapeHtml(subject.id)}"
               aria-label="Edit ${escapeHtml(subject.name)}">Edit</button>
-            <button class="icon-button" data-delete="${subject.id}"
+            <button class="icon-button" data-delete="${escapeHtml(subject.id)}"
               aria-label="Delete ${escapeHtml(subject.name)}">Delete</button>
           </div>
         </div>

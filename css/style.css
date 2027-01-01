@@ -2305,6 +2305,10 @@ h1 {
     align-self: flex-start;
   }
 
+  .resource-form-grid {
+    grid-template-columns: 1fr;
+  }
+
   .resource-row {
     gap: 7px;
     padding: 13px 10px;
@@ -2313,9 +2317,9 @@ h1 {
   .resource-star,
   .resource-open,
   .resource-menu-button {
-    flex-basis: 30px;
-    width: 30px;
-    height: 32px;
+    flex-basis: 38px;
+    width: 38px;
+    height: 38px;
   }
 
   .resource-title {

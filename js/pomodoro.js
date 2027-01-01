@@ -84,9 +84,8 @@ export function createPomodoroTimer(data, onFocusSaved) {
     const subject = data.subjects.find(item => item.id === selectedSubjectId);
     const subjectColour = subject?.color || '';
 
-    // This colour is applied only to the Pomodoro numbers and their progress ring.
+    // Match the countdown numbers to the selected subject, while keeping the ring colour unchanged.
     elements.display.style.color = subjectColour;
-    elements.ring.style.stroke = subjectColour;
     elements.subjectName.textContent = subject?.name || 'Choose a subject for your focus session';
   }
 

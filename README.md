@@ -1,8 +1,10 @@
 # FocusFlow — Study Session Tracker
 
+> 🎥 [**Watch the FocusFlow Demo**](https://youtu.be/-8ZVGM5D0t4) — see the project in action.
+
 FocusFlow is a clean, responsive study dashboard built as a beginner-friendly foundation for a student project. It helps you organize subjects, time focused sessions, and review the time you have invested.
 
-The interface is split into one HTML file per page. `index.html` is the dashboard; the timer, subjects, history, and statistics each have their own file. They all use the same stylesheet and JavaScript modules.
+The interface is split into one HTML file per page. `index.html` is the overview; the timer, subjects, tasks, history, statistics, resources, and settings each have their own file. They share the main stylesheet and common JavaScript modules.
 
 ## Features
 
@@ -14,6 +16,9 @@ The interface is split into one HTML file per page. `index.html` is the dashboar
 - Shows recent and complete session history.
 - Displays today’s total, sessions, and subject breakdown.
 - Configurable daily study goal, weekly progress, and goal streak.
+- A task list with categories, priorities, due dates, and recent completed tasks.
+- A resources library for saved learning links, subject filters, and favourites.
+- A profile with an editable display name and avatar colour.
 - Saves subjects and sessions in browser `localStorage`.
 - Responsive layout for desktop, tablet, and mobile.
 
@@ -31,8 +36,11 @@ FocusFlow/
 ├── index.html
 ├── timer.html
 ├── subjects.html
+├── tasks.html
 ├── history.html
 ├── statistics.html
+├── resources.html
+├── settings.html
 ├── css/
 │   └── style.css
 ├── js/
@@ -44,6 +52,8 @@ FocusFlow/
 │   ├── statistics.js
 │   ├── goals.js
 │   ├── profile.js
+│   ├── tasks.js
+│   ├── resources.js
 │   └── storage.js
 ├── assets/
 │   └── images/
@@ -80,12 +90,15 @@ Then open `http://localhost:5500` in your browser. Stop the server with `Ctrl+C`
 - `statistics.js` calculates local-day and subject totals, formats time, and draws progress bars.
 - `goals.js` reads the saved daily target, calculates daily progress, weekly totals, and goal streaks, and handles the goal editor.
 - `profile.js` loads the profile, controls both profile menus, validates profile edits, and updates the existing avatars.
-- `storage.js` reads and writes separate `subjects`, `sessions`, profile, daily-goal, and Pomodoro settings data in localStorage.
+- `tasks.js` creates, edits, completes, filters, and deletes tasks.
+- `resources.js` validates and organises learning links, subject filters, favourites, and resource actions.
+- `storage.js` reads and writes the app's separate localStorage records.
 
 Profile data is stored under the independent `focusflow-profile` key. Its shape is `{ name, avatarColor }`; saving it does not change the existing `focusflow-data` key.
 Daily target settings are stored under `focusflow-goals`, separately from session and profile data.
 Pomodoro settings are stored under `focusflow-pomodoro-settings`, separately from sessions, profile, and daily goal data. Defaults are 25-minute focus, 5-minute short break, 15-minute long break, and four focus sessions before a long break.
-New users start with the saved display name `Student`. They can personalize the name and avatar colour later from either profile menu.
+Tasks use `focusflow-tasks`; saved links use `focusflow-resources`. These records are independent of subjects, sessions, profile, and daily goals.
+New users see `Student` as the default display name. They can personalize the name and avatar colour from Settings or the top-right profile menu.
 
 Each HTML page has a `data-page` value on its `<body>`. `app.js` reads that value and starts only the matching page features. The sidebar is repeated across the HTML pages so each file can be opened directly and understood on its own.
 
@@ -99,8 +112,9 @@ If you are new to the project, read the files in this order:
 4. **`subjects.js`** — follow the subject list and its edit/delete buttons.
 5. **`timer.js`** — follow a session through idle → running → paused → completed.
 6. **`pomodoro.js`** — follow focus and break phases, timer settings, and the shared session save.
-7. **`history.js`** — see how completed sessions are displayed.
-8. **`statistics.js`** — see how saved sessions become daily totals and progress bars.
+7. **`goals.js`** — follow the daily, weekly, and streak calculations.
+8. **`tasks.js`** and **`resources.js`** — follow the two features that each use their own storage key.
+9. **`history.js`** and **`statistics.js`** — see how saved sessions become history and daily totals.
 
 The main data flow looks like this:
 
@@ -109,9 +123,12 @@ HTML page → app.js → storage.js loads data
                     ↓
          app.js calls the page's feature modules
                     ↓
-     a change updates the shared data object
+     subjects/sessions change the shared data object
                     ↓
-        storage.js saves it to localStorage
+      storage.js saves focusflow-data
+
+      profile, goals, Pomodoro, tasks, and resources each
+      read and write their own localStorage key
 ```
 
 The import relationships between JavaScript files are:
@@ -124,16 +141,21 @@ app.js ──→ storage.js
    ├────→ timer.js ─────→ statistics.js
    ├────→ pomodoro.js ─→ storage.js
    │                    └→ statistics.js
+   ├────→ goals.js ────→ storage.js / statistics.js
+   ├────→ tasks.js ────→ storage.js
+   ├────→ resources.js → storage.js
    └────→ profile.js ──→ storage.js
 ```
 
-Arrows mean “imports and uses.” `app.js` is the only module that coordinates all page features. The feature modules import small shared helpers from `statistics.js`; `storage.js` stays independent.
+Arrows mean “imports and uses.” `app.js` is the coordinator. Feature modules import only the helpers they need; `storage.js` stays independent.
 
 ### Follow a real example
 
-When you complete a timer session, `timer.js` adds one session object to `data.sessions` and calls `refreshPage()` from `app.js`. `app.js` then asks `history.js` and `statistics.js` to redraw from that updated data, and asks `storage.js` to save it. The modules share the same `data` object; they do not each keep a separate copy.
+When you complete a timer session, `timer.js` adds one session object to `data.sessions` and calls `refreshPage()` from `app.js`. On the timer page, `app.js` updates the statistics and goal progress, then asks `storage.js` to save the shared data. When you visit the Overview or Study History page, `history.js` displays the saved sessions. The modules share the same `data` object; they do not each keep a separate copy.
 
 When you add a subject, the form in `subjects.html` is handled by `app.js`. It adds the new object to `data.subjects`, calls `refreshPage()`, and the same save-and-redraw path runs.
+
+Tasks and resources do not go into the shared subjects-and-sessions object. Their modules save to `focusflow-tasks` and `focusflow-resources` respectively, so changing one does not overwrite another feature's records.
 
 ### Search the JavaScript from the terminal
 
@@ -195,8 +217,9 @@ location.reload();
 
 This removes the subjects and sessions saved by FocusFlow in that browser.
 
-## Future improvements / TODOs
+## Future improvements
 
-- Add daily study goals and goal progress.
+- Persist an unfinished timer across page navigation or refreshes.
+- Add a way to review weekly progress from previous weeks.
 - Consider whether editing a subject should also update the name snapshot shown in older sessions.
-- Add automated checks if the project grows; this starter intentionally has no build or test tooling.
+- Add automated checks if the project grows; there is currently no build or test tooling.
